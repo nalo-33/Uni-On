@@ -140,7 +140,7 @@ function Connect() {
     if (!sb || !cur) return
     sb.from('messages').select('*, profiles(full_name)').eq('group_id', cur.id).order('created_at').then(({ data }) => setM(data || []))
     const ch = sb.channel('g' + cur.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `group_id=eq.${cur.id}` }, (p: any) => setM(m => m.some(x => x.id === p.new.id) ? m : [...m, p.new])).subscribe()
-    return () => { sb.removeChannel(ch) }
+return () => { sb!.removeChannel(ch) }
   }, [cur?.id])
   if (!sb) return <><h2>Uni Connect</h2><div className="glass"><p>Study groups and messaging use Supabase Realtime. Add your Supabase keys in <code>.env</code> and run <code>supabase/schema.sql</code> to enable them.</p></div></>
   const create = async () => { if (!name.trim()) return; const c = Math.random().toString(36).slice(2, 8).toUpperCase(); const { data, error } = await sb!.from('groups').insert({ name, code: c, created_by: user.id }).select().single(); if (error) return alert(error.message); await sb!.from('group_members').insert({ group_id: data.id, user_id: user.id }); setN(''); load() }
